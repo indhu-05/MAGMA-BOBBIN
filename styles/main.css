@@ -431,32 +431,45 @@ body {
 }
 
 /* Instructions */
-.instructions-list {
-  list-style: none;
+.instructions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
   text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   margin-bottom: 22px;
 }
 
-.instructions-list li {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-muted);
-  padding: 8px 12px;
-  background: rgba(11, 9, 12, 0.55);
+.inst-card {
+  padding: 14px;
+  background: rgba(11, 9, 12, 0.65);
   border: 1px solid var(--basalt-700);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
-.inst-key {
-  display: inline-block;
-  min-width: 70px;
-  font-size: 11px;
+.inst-illus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  background: rgba(255, 90, 31, 0.16);
+  border: 1px solid rgba(255, 90, 31, 0.4);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.inst-title {
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--warm-gold);
+  color: var(--warm-gold-soft);
+  margin-bottom: 4px;
+}
+
+.inst-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
 /* Settings */

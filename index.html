@@ -95,15 +95,31 @@
 
       <!-- Instructions Overlay -->
       <section id="instructions-screen" class="overlay-screen hidden">
-        <div class="volcanic-card">
+        <div class="volcanic-card volcanic-card--wide">
           <p class="eyebrow">SURVIVAL GUIDE</p>
-          <h2 class="screen-title">INSTRUCTIONS</h2>
-          <ul class="instructions-list">
-            <li><span class="inst-key">MOVE</span> Use <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> to steer the bobbin.</li>
-            <li><span class="inst-key">DODGE</span> Avoid glowing red magma surges and falling basalt.</li>
-            <li><span class="inst-key">COLLECT</span> Grab warm gold cores to boost your score.</li>
-            <li><span class="inst-key">PAUSE</span> Press <kbd>P</kbd> or <kbd>ESC</kbd> anytime to cool down.</li>
-          </ul>
+          <h2 class="screen-title">HOW TO PLAY</h2>
+          <div class="instructions-grid">
+            <div class="inst-card">
+              <div class="inst-illus" aria-hidden="true">🧵</div>
+              <h3 class="inst-title">Thread Winding</h3>
+              <p class="inst-desc">Click or touch a bobbin and drag smoothly to wind glowing thread onto the next bobbin. Avoid erupting lava vents!</p>
+            </div>
+            <div class="inst-card">
+              <div class="inst-illus" aria-hidden="true">✨</div>
+              <h3 class="inst-title">Seam Patterns</h3>
+              <p class="inst-desc">Follow the dashed gold guide and <strong>STEP</strong> indicators in order. Completing a seam awards +100 points and unlocks the next depth.</p>
+            </div>
+            <div class="inst-card">
+              <div class="inst-illus" aria-hidden="true">⏳</div>
+              <h3 class="inst-title">Spool Limits</h3>
+              <p class="inst-desc">Each connection uses thread from your spool. Complete seam patterns to refill +25% thread before your spool runs dry.</p>
+            </div>
+            <div class="inst-card">
+              <div class="inst-illus" aria-hidden="true">🌫️</div>
+              <h3 class="inst-title">Volcanic Fog</h3>
+              <p class="inst-desc">Ash and fog thicken over time, reducing visibility. Watch the pulsing gold rings and wind quickly before the chamber darkens.</p>
+            </div>
+          </div>
           <div class="button-group">
             <button id="btn-back-instructions" class="btn btn--primary" type="button">
               Got It
