@@ -15,11 +15,14 @@ export class Renderer {
     this.visualTime = 0;
   }
 
-  render(state, bobbins = []) {
+  render(state, bobbins = [], threadSystem = null) {
     this.visualTime += state.deltaTime || 0;
     this.background.render(this.ctx, this.visualTime);
 
     if (state.status === GAME_STATES.PLAYING || state.status === GAME_STATES.PAUSED) {
+      if (threadSystem) {
+        threadSystem.render(this.ctx);
+      }
       for (const bobbin of bobbins) {
         bobbin.render(this.ctx);
       }

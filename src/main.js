@@ -3,11 +3,13 @@ import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
 import { Renderer } from './renderer.js';
 import { createInitialState, GAME_STATES, resetPlayState } from './state.js';
+import { ThreadSystem } from './thread.js';
 
 const canvas = document.getElementById('game-canvas');
 const state = createInitialState();
 const renderer = new Renderer(canvas);
 const input = new InputController(canvas);
+const threadSystem = new ThreadSystem();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -51,6 +53,7 @@ function startGame() {
   activeMenuPanel = 'menu';
   resetPlayState(state);
   bobbins = createDefaultBobbins();
+  threadSystem.reset();
   syncUI();
 }
 
@@ -90,19 +93,24 @@ function updateBobbinInteractions() {
 
     for (const bobbin of bobbins) {
       bobbin.isSelected = bobbin === selectedBobbin;
-      bobbin.isDragging = bobbin === selectedBobbin;
+      bobbin.isDragging = false;
+    }
+
+    if (selectedBobbin) {
+      threadSystem.startWinding(selectedBobbin, input.x, input.y);
     }
   }
 
   if (input.isDown) {
-    for (const bobbin of bobbins) {
-      if (bobbin.isDragging) {
-        bobbin.setTarget(input.x, input.y);
-      }
+    const points = threadSystem.updateWinding(input.x, input.y, bobbins);
+    if (points > 0) {
+      state.score += points;
+      syncUI();
     }
   }
 
   if (input.justReleased) {
+    threadSystem.stopWinding();
     for (const bobbin of bobbins) {
       bobbin.isDragging = false;
     }
@@ -117,6 +125,7 @@ function update(dt) {
   if (state.status === GAME_STATES.PLAYING) {
     state.elapsedTime += dt;
     updateBobbinInteractions();
+    threadSystem.update(dt);
     for (const bobbin of bobbins) {
       bobbin.update(dt);
     }
@@ -126,7 +135,7 @@ function update(dt) {
 }
 
 function render() {
-  renderer.render(state, bobbins);
+  renderer.render(state, bobbins, threadSystem);
 }
 
 function handleKeyDown(event) {
