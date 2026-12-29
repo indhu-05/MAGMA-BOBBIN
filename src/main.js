@@ -53,7 +53,7 @@ function startGame() {
   activeMenuPanel = 'menu';
   resetPlayState(state);
   bobbins = createDefaultBobbins();
-  threadSystem.reset();
+  threadSystem.reset(state.level);
   syncUI();
 }
 
@@ -102,9 +102,9 @@ function updateBobbinInteractions() {
   }
 
   if (input.isDown) {
-    const points = threadSystem.updateWinding(input.x, input.y, bobbins);
-    if (points > 0) {
-      state.score += points;
+    const result = threadSystem.updateWinding(input.x, input.y, bobbins);
+    if (result.points > 0) {
+      state.score += result.points;
       syncUI();
     }
   }
