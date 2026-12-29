@@ -15,7 +15,7 @@ export class Renderer {
     this.visualTime = 0;
   }
 
-  render(state, bobbins = [], threadSystem = null) {
+  render(state, bobbins = [], threadSystem = null, fogSystem = null) {
     this.visualTime += state.deltaTime || 0;
     this.background.render(this.ctx, this.visualTime);
 
@@ -25,6 +25,9 @@ export class Renderer {
       }
       for (const bobbin of bobbins) {
         bobbin.render(this.ctx);
+      }
+      if (fogSystem) {
+        fogSystem.render(this.ctx);
       }
     }
   }

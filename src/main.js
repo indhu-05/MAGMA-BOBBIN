@@ -1,4 +1,5 @@
 import { createDefaultBobbins } from './bobbin.js';
+import { FogSystem } from './fog.js';
 import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
 import { Renderer } from './renderer.js';
@@ -10,6 +11,7 @@ const state = createInitialState();
 const renderer = new Renderer(canvas);
 const input = new InputController(canvas);
 const threadSystem = new ThreadSystem();
+const fogSystem = new FogSystem();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -61,6 +63,7 @@ function startGame() {
   resetPlayState(state);
   bobbins = createDefaultBobbins();
   threadSystem.reset(state.level);
+  fogSystem.reset(state.level);
   syncUI();
 }
 
@@ -150,6 +153,7 @@ function update(dt) {
     state.elapsedTime += dt;
     updateBobbinInteractions();
     threadSystem.update(dt);
+    fogSystem.update(dt, state.level);
     for (const bobbin of bobbins) {
       bobbin.update(dt);
     }
@@ -159,7 +163,7 @@ function update(dt) {
 }
 
 function render() {
-  renderer.render(state, bobbins, threadSystem);
+  renderer.render(state, bobbins, threadSystem, fogSystem);
 }
 
 function handleKeyDown(event) {
