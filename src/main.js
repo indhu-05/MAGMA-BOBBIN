@@ -17,6 +17,8 @@ const hudBar = document.getElementById('hud-bar');
 const hudScore = document.getElementById('hud-score');
 const hudLevel = document.getElementById('hud-level');
 const hudLives = document.getElementById('hud-lives');
+const hudSpoolBar = document.getElementById('hud-spool-bar');
+const hudSpoolText = document.getElementById('hud-spool-text');
 const finalScore = document.getElementById('final-score');
 const finalLevel = document.getElementById('final-level');
 
@@ -35,6 +37,11 @@ function syncUI() {
   hudLives.textContent = state.lives;
   finalScore.textContent = state.score;
   finalLevel.textContent = state.level;
+
+  const spoolPct = Math.max(0, Math.round((state.spoolRemaining / state.spoolCapacity) * 100));
+  hudSpoolBar.style.width = `${spoolPct}%`;
+  hudSpoolBar.classList.toggle('low', spoolPct <= 25);
+  hudSpoolText.textContent = `${spoolPct}%`;
 
   const isMenu = state.status === GAME_STATES.MENU;
   const isPlaying = state.status === GAME_STATES.PLAYING;
@@ -96,7 +103,7 @@ function updateBobbinInteractions() {
       bobbin.isDragging = false;
     }
 
-    if (selectedBobbin) {
+    if (selectedBobbin && state.spoolRemaining > 0) {
       const idx = bobbins.indexOf(selectedBobbin);
       threadSystem.startWinding(selectedBobbin, idx, input.x, input.y);
     }
@@ -106,11 +113,20 @@ function updateBobbinInteractions() {
     const result = threadSystem.updateWinding(input.x, input.y, bobbins);
     if (result.points > 0) {
       state.score += result.points;
+      state.spoolRemaining = Math.max(0, state.spoolRemaining - 15);
+      if (result.patternCompleted) {
+        state.spoolRemaining = Math.min(state.spoolCapacity, state.spoolRemaining + 25);
+      }
+      if (state.spoolRemaining <= 0) {
+        threadSystem.stopWinding();
+        state.status = GAME_STATES.GAME_OVER;
+      }
       syncUI();
     }
     if (result.wrongMove) {
       state.lives = Math.max(0, state.lives - 1);
-      if (state.lives === 0) {
+      state.spoolRemaining = Math.max(0, state.spoolRemaining - 10);
+      if (state.lives === 0 || state.spoolRemaining <= 0) {
         state.status = GAME_STATES.GAME_OVER;
       }
       syncUI();
