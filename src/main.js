@@ -1,3 +1,4 @@
+import { AudioManager } from './audio.js';
 import { createDefaultBobbins } from './bobbin.js';
 import { CollisionSystem } from './collision.js';
 import { FogSystem } from './fog.js';
@@ -19,6 +20,7 @@ const fogSystem = new FogSystem();
 const ventSystem = new LavaVentSystem();
 const collisionSystem = new CollisionSystem();
 const particleSystem = new ParticleSystem();
+const audio = new AudioManager();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -133,6 +135,8 @@ function syncUI() {
 }
 
 function startGame() {
+  audio.startMusic();
+  audio.playClick();
   activeMenuPanel = 'menu';
   resetPlayState(state);
   bobbins = createDefaultBobbins();
@@ -199,6 +203,7 @@ function updateBobbinInteractions() {
       } else {
         const ventHit = collisionSystem.checkVentCollisions(input.x, input.y, threadSystem, ventSystem);
         if (ventHit.hit) {
+          audio.playFail();
           particleSystem.emitBurst(ventHit.x, ventHit.y, '#ff4444', 16);
           threadSystem.stopWinding();
           state.lives = Math.max(0, state.lives - 1);
@@ -217,18 +222,23 @@ function updateBobbinInteractions() {
       state.score += result.points;
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 15);
       if (result.patternCompleted) {
+        audio.playVictory();
         state.spoolRemaining = Math.min(state.spoolCapacity, state.spoolRemaining + 25);
         markLevelCompleted(state, state.level);
         threadSystem.stopWinding();
         state.status = GAME_STATES.VICTORY;
+      } else {
+        audio.playWind();
       }
       if (state.spoolRemaining <= 0) {
+        audio.playFail();
         threadSystem.stopWinding();
         state.status = GAME_STATES.GAME_OVER;
       }
       syncUI();
     }
     if (result.wrongMove) {
+      audio.playFail();
       collisionSystem.triggerImpact(input.x, input.y, '#ff4444');
       state.lives = Math.max(0, state.lives - 1);
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 10);
@@ -302,13 +312,22 @@ document.getElementById('btn-back-levels').addEventListener('click', () => goToM
 document.getElementById('btn-back-instructions').addEventListener('click', () => goToMenu('menu'));
 document.getElementById('btn-back-settings').addEventListener('click', () => goToMenu('menu'));
 
-// Settings toggles
+// Settings toggles & volume sliders
 document.getElementById('setting-sound').addEventListener('change', (e) => {
   state.settings.soundEnabled = e.target.checked;
+  audio.setSfxEnabled(state.settings.soundEnabled);
+  audio.playClick();
+});
+document.getElementById('setting-sfx-volume').addEventListener('input', (e) => {
+  audio.setSfxVolume(Number(e.target.value) / 100);
+});
+document.getElementById('setting-music-volume').addEventListener('input', (e) => {
+  audio.setMusicVolume(Number(e.target.value) / 100);
 });
 document.getElementById('setting-particles').addEventListener('change', (e) => {
   state.settings.particlesEnabled = e.target.checked;
   particleSystem.setEnabled(state.settings.particlesEnabled);
+  audio.playClick();
 });
 
 // Pause, Victory & Game Over buttons

@@ -493,8 +493,14 @@ body {
   cursor: pointer;
 }
 
-.setting-row input {
+.setting-row input[type="checkbox"] {
   display: none;
+}
+
+.vol-slider {
+  width: 120px;
+  accent-color: var(--lava-orange);
+  cursor: pointer;
 }
 
 .toggle-track {
