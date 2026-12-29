@@ -5,6 +5,7 @@ import { InputController } from './input.js';
 import { Renderer } from './renderer.js';
 import { createInitialState, GAME_STATES, resetPlayState } from './state.js';
 import { ThreadSystem } from './thread.js';
+import { LavaVentSystem } from './vents.js';
 
 const canvas = document.getElementById('game-canvas');
 const state = createInitialState();
@@ -12,6 +13,7 @@ const renderer = new Renderer(canvas);
 const input = new InputController(canvas);
 const threadSystem = new ThreadSystem();
 const fogSystem = new FogSystem();
+const ventSystem = new LavaVentSystem();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -64,6 +66,7 @@ function startGame() {
   bobbins = createDefaultBobbins();
   threadSystem.reset(state.level);
   fogSystem.reset(state.level);
+  ventSystem.reset(state.level);
   syncUI();
 }
 
@@ -113,6 +116,15 @@ function updateBobbinInteractions() {
   }
 
   if (input.isDown) {
+    if (threadSystem.isWinding && ventSystem.checkCollision(input.x, input.y)) {
+      threadSystem.stopWinding();
+      state.lives = Math.max(0, state.lives - 1);
+      if (state.lives === 0) {
+        state.status = GAME_STATES.GAME_OVER;
+      }
+      syncUI();
+    }
+
     const result = threadSystem.updateWinding(input.x, input.y, bobbins);
     if (result.points > 0) {
       state.score += result.points;
@@ -154,6 +166,7 @@ function update(dt) {
     updateBobbinInteractions();
     threadSystem.update(dt);
     fogSystem.update(dt, state.level);
+    ventSystem.update(dt, state.level);
     for (const bobbin of bobbins) {
       bobbin.update(dt);
     }
@@ -163,7 +176,7 @@ function update(dt) {
 }
 
 function render() {
-  renderer.render(state, bobbins, threadSystem, fogSystem);
+  renderer.render(state, bobbins, threadSystem, fogSystem, ventSystem);
 }
 
 function handleKeyDown(event) {
