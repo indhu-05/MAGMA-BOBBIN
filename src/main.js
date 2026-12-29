@@ -4,6 +4,7 @@ import { FogSystem } from './fog.js';
 import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
 import { LEVEL_CONFIGS } from './levels.js';
+import { ParticleSystem } from './particles.js';
 import { Renderer } from './renderer.js';
 import { createInitialState, GAME_STATES, markLevelCompleted, resetPlayState, TOTAL_LEVELS } from './state.js';
 import { ThreadSystem } from './thread.js';
@@ -17,6 +18,7 @@ const threadSystem = new ThreadSystem();
 const fogSystem = new FogSystem();
 const ventSystem = new LavaVentSystem();
 const collisionSystem = new CollisionSystem();
+const particleSystem = new ParticleSystem();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -138,6 +140,7 @@ function startGame() {
   fogSystem.reset(state.level);
   ventSystem.reset(state.level);
   collisionSystem.reset();
+  particleSystem.reset(state.settings.particlesEnabled);
   syncUI();
 }
 
@@ -188,12 +191,15 @@ function updateBobbinInteractions() {
 
   if (input.isDown) {
     if (threadSystem.isWinding) {
+      particleSystem.emitTrailSpark(input.x, input.y);
       if (collisionSystem.isOutOfBounds(input.x, input.y)) {
         collisionSystem.triggerImpact(input.x, input.y, '#ff5a1f');
+        particleSystem.emitBurst(input.x, input.y, '#ff5a1f', 10);
         threadSystem.stopWinding();
       } else {
         const ventHit = collisionSystem.checkVentCollisions(input.x, input.y, threadSystem, ventSystem);
         if (ventHit.hit) {
+          particleSystem.emitBurst(ventHit.x, ventHit.y, '#ff4444', 16);
           threadSystem.stopWinding();
           state.lives = Math.max(0, state.lives - 1);
           if (state.lives === 0) {
@@ -207,6 +213,7 @@ function updateBobbinInteractions() {
     const result = threadSystem.updateWinding(input.x, input.y, bobbins);
     if (result.points > 0) {
       collisionSystem.triggerImpact(input.x, input.y, '#ffd882');
+      particleSystem.emitBurst(input.x, input.y, '#ffd882', result.patternCompleted ? 24 : 12);
       state.score += result.points;
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 15);
       if (result.patternCompleted) {
@@ -253,6 +260,7 @@ function update(dt) {
     fogSystem.update(dt, state.level);
     ventSystem.update(dt, state.level);
     collisionSystem.update(dt);
+    particleSystem.update(dt);
     for (const bobbin of bobbins) {
       bobbin.update(dt);
     }
@@ -262,7 +270,7 @@ function update(dt) {
 }
 
 function render() {
-  renderer.render(state, bobbins, threadSystem, fogSystem, ventSystem, collisionSystem);
+  renderer.render(state, bobbins, threadSystem, fogSystem, ventSystem, collisionSystem, particleSystem);
 }
 
 function handleKeyDown(event) {
@@ -300,6 +308,7 @@ document.getElementById('setting-sound').addEventListener('change', (e) => {
 });
 document.getElementById('setting-particles').addEventListener('change', (e) => {
   state.settings.particlesEnabled = e.target.checked;
+  particleSystem.setEnabled(state.settings.particlesEnabled);
 });
 
 // Pause, Victory & Game Over buttons

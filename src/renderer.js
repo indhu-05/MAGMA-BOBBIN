@@ -15,7 +15,15 @@ export class Renderer {
     this.visualTime = 0;
   }
 
-  render(state, bobbins = [], threadSystem = null, fogSystem = null, ventSystem = null, collisionSystem = null) {
+  render(
+    state,
+    bobbins = [],
+    threadSystem = null,
+    fogSystem = null,
+    ventSystem = null,
+    collisionSystem = null,
+    particleSystem = null
+  ) {
     if (state.status !== GAME_STATES.PAUSED) {
       this.visualTime += state.deltaTime || 0;
     }
@@ -30,6 +38,9 @@ export class Renderer {
       }
       for (const bobbin of bobbins) {
         bobbin.render(this.ctx);
+      }
+      if (particleSystem) {
+        particleSystem.render(this.ctx);
       }
       if (fogSystem) {
         fogSystem.render(this.ctx);
