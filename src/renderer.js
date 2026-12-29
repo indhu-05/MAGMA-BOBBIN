@@ -1,5 +1,4 @@
 import { CONFIG } from './config.js';
-import { GAME_STATES } from './state.js';
 
 export class Renderer {
   /**
@@ -16,31 +15,21 @@ export class Renderer {
     const { ctx } = this;
     const { CANVAS_WIDTH: width, CANVAS_HEIGHT: height, COLORS } = CONFIG;
 
-    // Clear screen
+    // Basalt background
     ctx.fillStyle = COLORS.BACKGROUND;
+    ctx.fillRect(0, 0, width, height);
+
+    // Subtle volcanic glow at the bottom
+    const glow = ctx.createLinearGradient(0, height * 0.65, 0, height);
+    glow.addColorStop(0, 'rgba(255, 90, 31, 0)');
+    glow.addColorStop(1, 'rgba(224, 36, 36, 0.16)');
+    ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, height);
 
     this.#drawBackgroundGrid(width, height, COLORS.GRID);
 
-    if (state.status === GAME_STATES.MENU) {
-      this.#drawCenteredOverlay(
-        CONFIG.TITLE,
-        'Press ENTER or SPACE to Start',
-        COLORS
-      );
-    } else if (state.status === GAME_STATES.PLAYING) {
-      this.#drawHUD(state, width, COLORS);
-    } else if (state.status === GAME_STATES.PAUSED) {
-      this.#drawHUD(state, width, COLORS);
-      this.#drawCenteredOverlay('PAUSED', 'Press P to Resume', COLORS);
-    } else if (state.status === GAME_STATES.GAME_OVER) {
-      this.#drawHUD(state, width, COLORS);
-      this.#drawCenteredOverlay(
-        'GAME OVER',
-        `Final Score: ${state.score}  |  Press ENTER to Restart`,
-        COLORS
-      );
-    }
+    // Future gameplay entities will render here when state.status === GAME_STATES.PLAYING
+    void state;
   }
 
   #drawBackgroundGrid(width, height, color) {
@@ -60,38 +49,5 @@ export class Renderer {
     }
 
     ctx.stroke();
-  }
-
-  #drawHUD(state, width, COLORS) {
-    const { ctx } = this;
-    ctx.fillStyle = COLORS.TEXT_PRIMARY;
-    ctx.font = '600 18px system-ui, sans-serif';
-    ctx.textBaseline = 'top';
-
-    ctx.textAlign = 'left';
-    ctx.fillText(`SCORE: ${state.score}`, 20, 16);
-
-    ctx.textAlign = 'center';
-    ctx.fillText(`LEVEL ${state.level}`, width / 2, 16);
-
-    ctx.textAlign = 'right';
-    ctx.fillText(`LIVES: ${state.lives}`, width - 20, 16);
-  }
-
-  #drawCenteredOverlay(title, subtitle, COLORS) {
-    const { ctx } = this;
-    const cx = CONFIG.CANVAS_WIDTH / 2;
-    const cy = CONFIG.CANVAS_HEIGHT / 2;
-
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    ctx.fillStyle = COLORS.ACCENT;
-    ctx.font = '800 48px system-ui, sans-serif';
-    ctx.fillText(title, cx, cy - 20);
-
-    ctx.fillStyle = COLORS.TEXT_MUTED;
-    ctx.font = '500 18px system-ui, sans-serif';
-    ctx.fillText(subtitle, cx, cy + 32);
   }
 }
