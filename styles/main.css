@@ -574,3 +574,71 @@ kbd {
     filter: drop-shadow(0 0 20px rgba(245, 185, 66, 0.5));
   }
 }
+
+/* Responsive Design (Tablet & Mobile) */
+@media (max-width: 768px) {
+  #game-container {
+    padding: 8px;
+  }
+
+  .hud-bar {
+    padding: 8px 10px;
+  }
+
+  .hud-group,
+  .hud-actions {
+    gap: 5px;
+  }
+
+  .hud-pill {
+    padding: 4px 7px;
+    gap: 5px;
+    border-radius: 6px;
+  }
+
+  .hud-label {
+    font-size: 9px;
+  }
+
+  .hud-value {
+    font-size: 13px;
+  }
+
+  .spool-meter {
+    width: 48px;
+    height: 6px;
+  }
+
+  .volcanic-card {
+    max-height: 92%;
+    overflow-y: auto;
+    padding: 18px 16px;
+  }
+
+  .game-title {
+    font-size: 28px;
+  }
+
+  .screen-title {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .level-grid--10 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .instructions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .hud-label {
+    display: none;
+  }
+
+  .button-row {
+    grid-template-columns: 1fr;
+  }
+}
