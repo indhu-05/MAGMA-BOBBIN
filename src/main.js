@@ -23,6 +23,8 @@ let bobbins = createDefaultBobbins();
 const hudBar = document.getElementById('hud-bar');
 const hudScore = document.getElementById('hud-score');
 const hudLevel = document.getElementById('hud-level');
+const hudProgress = document.getElementById('hud-progress');
+const hudTimer = document.getElementById('hud-timer');
 const hudLives = document.getElementById('hud-lives');
 const hudSpoolBar = document.getElementById('hud-spool-bar');
 const hudSpoolText = document.getElementById('hud-spool-text');
@@ -79,10 +81,23 @@ function renderLevelCards() {
   }
 }
 
+function formatTime(seconds) {
+  const total = Math.floor(seconds);
+  const mins = String(Math.floor(total / 60)).padStart(2, '0');
+  const secs = String(total % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
 function syncUI() {
   hudScore.textContent = state.score;
   hudLevel.textContent = state.level;
   hudLives.textContent = state.lives;
+  hudTimer.textContent = formatTime(state.elapsedTime);
+
+  const totalSteps = Math.max(1, threadSystem.currentPattern.length - 1);
+  const completedSteps = Math.max(0, threadSystem.nodes.length - 1);
+  hudProgress.textContent = `${completedSteps} / ${totalSteps}`;
+
   finalScore.textContent = state.score;
   finalLevel.textContent = state.level;
 
@@ -222,6 +237,7 @@ function update(dt) {
 
   if (state.status === GAME_STATES.PLAYING) {
     state.elapsedTime += dt;
+    hudTimer.textContent = formatTime(state.elapsedTime);
     updateBobbinInteractions();
     threadSystem.update(dt);
     fogSystem.update(dt, state.level);

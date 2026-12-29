@@ -13,22 +13,32 @@
 
       <!-- Top HUD -->
       <header id="hud-bar" class="hud-bar hidden" aria-label="Game HUD">
-        <div class="hud-pill">
-          <span class="hud-label">SCORE</span>
-          <span id="hud-score" class="hud-value">0</span>
-        </div>
-        <div class="hud-pill hud-pill--gold">
-          <span class="hud-label">DEPTH</span>
-          <span id="hud-level" class="hud-value">1</span>
-        </div>
-        <div class="hud-pill hud-pill--spool">
-          <span class="hud-label">SPOOL</span>
-          <div class="spool-meter" aria-label="Remaining thread">
-            <div id="hud-spool-bar" class="spool-meter__fill"></div>
+        <div class="hud-group">
+          <div class="hud-pill hud-pill--gold">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level" class="hud-value">1</span>
           </div>
-          <span id="hud-spool-text" class="hud-value">100%</span>
+          <div class="hud-pill">
+            <span class="hud-label">PROGRESS</span>
+            <span id="hud-progress" class="hud-value">0 / 2</span>
+          </div>
+          <div class="hud-pill hud-pill--spool">
+            <span class="hud-label">SPOOL</span>
+            <div class="spool-meter" aria-label="Remaining thread">
+              <div id="hud-spool-bar" class="spool-meter__fill"></div>
+            </div>
+            <span id="hud-spool-text" class="hud-value">100%</span>
+          </div>
         </div>
         <div class="hud-actions">
+          <div class="hud-pill">
+            <span class="hud-label">TIME</span>
+            <span id="hud-timer" class="hud-value">00:00</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
           <div class="hud-pill hud-pill--red">
             <span class="hud-label">LIVES</span>
             <span id="hud-lives" class="hud-value">3</span>

@@ -80,22 +80,23 @@ body {
   background: linear-gradient(to bottom, rgba(11, 9, 12, 0.78), transparent);
 }
 
+.hud-group,
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
 }
 
 .hud-pill {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 7px 14px;
-  background: rgba(20, 16, 22, 0.85);
-  border: 1px solid rgba(255, 90, 31, 0.35);
+  gap: 8px;
+  padding: 6px 11px;
+  background: rgba(20, 16, 22, 0.88);
+  border: 1px solid rgba(255, 90, 31, 0.38);
   border-radius: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 90, 31, 0.12);
 }
 
 .hud-pill--gold {
