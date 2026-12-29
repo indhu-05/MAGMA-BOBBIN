@@ -16,7 +16,9 @@ export class Renderer {
   }
 
   render(state, bobbins = [], threadSystem = null, fogSystem = null, ventSystem = null, collisionSystem = null) {
-    this.visualTime += state.deltaTime || 0;
+    if (state.status !== GAME_STATES.PAUSED) {
+      this.visualTime += state.deltaTime || 0;
+    }
     this.background.render(this.ctx, this.visualTime);
 
     if (state.status === GAME_STATES.PLAYING || state.status === GAME_STATES.PAUSED) {
