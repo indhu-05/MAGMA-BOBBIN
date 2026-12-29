@@ -1,3 +1,5 @@
+import { getLevelConfig, LEVEL_CONFIGS } from './levels.js';
+
 export const GAME_STATES = {
   MENU: 'MENU',
   PLAYING: 'PLAYING',
@@ -5,7 +7,7 @@ export const GAME_STATES = {
   GAME_OVER: 'GAME_OVER',
 };
 
-export const TOTAL_LEVELS = 10;
+export const TOTAL_LEVELS = LEVEL_CONFIGS.length;
 
 export function createInitialState() {
   return {
@@ -28,12 +30,13 @@ export function createInitialState() {
 }
 
 export function resetPlayState(state) {
+  const levelConfig = getLevelConfig(state.selectedLevel || 1);
   state.status = GAME_STATES.PLAYING;
   state.score = 0;
-  state.level = state.selectedLevel || 1;
+  state.level = levelConfig.id;
   state.lives = 3;
-  state.spoolCapacity = 100;
-  state.spoolRemaining = 100;
+  state.spoolCapacity = levelConfig.spoolCapacity;
+  state.spoolRemaining = levelConfig.spoolCapacity;
   state.elapsedTime = 0;
   state.deltaTime = 0;
 }

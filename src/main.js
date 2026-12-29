@@ -3,6 +3,7 @@ import { CollisionSystem } from './collision.js';
 import { FogSystem } from './fog.js';
 import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
+import { LEVEL_CONFIGS } from './levels.js';
 import { Renderer } from './renderer.js';
 import { createInitialState, GAME_STATES, markLevelCompleted, resetPlayState } from './state.js';
 import { ThreadSystem } from './thread.js';
@@ -35,25 +36,12 @@ const settingsScreen = document.getElementById('settings-screen');
 const pauseScreen = document.getElementById('pause-screen');
 const gameoverScreen = document.getElementById('gameover-screen');
 
-const LEVELS = [
-  { id: 1, name: 'Basalt Rim', icon: '🌋' },
-  { id: 2, name: 'Magma Flow', icon: '🔥' },
-  { id: 3, name: 'Ash Drift', icon: '🪨' },
-  { id: 4, name: 'Ember Vault', icon: '✨' },
-  { id: 5, name: 'Cinder Pit', icon: '💥' },
-  { id: 6, name: 'Obsidian Tube', icon: '💎' },
-  { id: 7, name: 'Sulfur Vent', icon: '🌋' },
-  { id: 8, name: 'Pyroclast', icon: '🔥' },
-  { id: 9, name: 'Magma Spire', icon: '⚡' },
-  { id: 10, name: 'Caldera Core', icon: '👑' },
-];
-
 const levelGrid = document.getElementById('level-grid');
 let activeMenuPanel = 'menu';
 
 function renderLevelCards() {
   levelGrid.innerHTML = '';
-  for (const lvl of LEVELS) {
+  for (const lvl of LEVEL_CONFIGS) {
     const isCompleted = state.completedLevels.includes(lvl.id);
     const isUnlocked = lvl.id <= state.unlockedLevel;
     const isSelected = lvl.id === state.selectedLevel;

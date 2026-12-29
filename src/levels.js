@@ -1,0 +1,136 @@
+export const LEVEL_CONFIGS = [
+  {
+    id: 1,
+    name: 'Basalt Rim',
+    icon: '🌋',
+    spoolCapacity: 120,
+    fogStartDensity: 0.0,
+    fogGrowthRate: 0.008,
+    ventSpeedMultiplier: 0.9,
+    seamPatterns: [
+      [0, 1, 2],
+      [2, 1, 0],
+    ],
+  },
+  {
+    id: 2,
+    name: 'Magma Flow',
+    icon: '🔥',
+    spoolCapacity: 115,
+    fogStartDensity: 0.05,
+    fogGrowthRate: 0.011,
+    ventSpeedMultiplier: 1.0,
+    seamPatterns: [
+      [0, 2, 1],
+      [1, 0, 2],
+    ],
+  },
+  {
+    id: 3,
+    name: 'Ash Drift',
+    icon: '🪨',
+    spoolCapacity: 110,
+    fogStartDensity: 0.08,
+    fogGrowthRate: 0.014,
+    ventSpeedMultiplier: 1.05,
+    seamPatterns: [
+      [0, 1, 2, 0],
+      [2, 0, 1, 2],
+    ],
+  },
+  {
+    id: 4,
+    name: 'Ember Vault',
+    icon: '✨',
+    spoolCapacity: 105,
+    fogStartDensity: 0.1,
+    fogGrowthRate: 0.017,
+    ventSpeedMultiplier: 1.15,
+    seamPatterns: [
+      [0, 2, 1, 0],
+      [1, 2, 0, 1],
+    ],
+  },
+  {
+    id: 5,
+    name: 'Cinder Pit',
+    icon: '💥',
+    spoolCapacity: 100,
+    fogStartDensity: 0.14,
+    fogGrowthRate: 0.02,
+    ventSpeedMultiplier: 1.25,
+    seamPatterns: [
+      [0, 1, 2, 1, 0],
+      [2, 1, 0, 1, 2],
+    ],
+  },
+  {
+    id: 6,
+    name: 'Obsidian Tube',
+    icon: '💎',
+    spoolCapacity: 95,
+    fogStartDensity: 0.18,
+    fogGrowthRate: 0.023,
+    ventSpeedMultiplier: 1.35,
+    seamPatterns: [
+      [0, 2, 0, 1, 2],
+      [1, 0, 2, 1, 0],
+    ],
+  },
+  {
+    id: 7,
+    name: 'Sulfur Vent',
+    icon: '🌋',
+    spoolCapacity: 90,
+    fogStartDensity: 0.22,
+    fogGrowthRate: 0.026,
+    ventSpeedMultiplier: 1.45,
+    seamPatterns: [
+      [0, 1, 0, 2, 1],
+      [2, 0, 2, 1, 0],
+    ],
+  },
+  {
+    id: 8,
+    name: 'Pyroclast',
+    icon: '🔥',
+    spoolCapacity: 88,
+    fogStartDensity: 0.26,
+    fogGrowthRate: 0.03,
+    ventSpeedMultiplier: 1.55,
+    seamPatterns: [
+      [0, 2, 1, 2, 0, 1],
+      [1, 2, 0, 2, 1, 0],
+    ],
+  },
+  {
+    id: 9,
+    name: 'Magma Spire',
+    icon: '⚡',
+    spoolCapacity: 85,
+    fogStartDensity: 0.3,
+    fogGrowthRate: 0.034,
+    ventSpeedMultiplier: 1.65,
+    seamPatterns: [
+      [0, 1, 2, 0, 2, 1],
+      [2, 1, 0, 2, 0, 1],
+    ],
+  },
+  {
+    id: 10,
+    name: 'Caldera Core',
+    icon: '👑',
+    spoolCapacity: 80,
+    fogStartDensity: 0.35,
+    fogGrowthRate: 0.038,
+    ventSpeedMultiplier: 1.8,
+    seamPatterns: [
+      [0, 2, 1, 0, 2, 1, 0],
+      [2, 0, 1, 2, 0, 1, 2],
+    ],
+  },
+];
+
+export function getLevelConfig(levelId) {
+  return LEVEL_CONFIGS.find((lvl) => lvl.id === levelId) || LEVEL_CONFIGS[0];
+}

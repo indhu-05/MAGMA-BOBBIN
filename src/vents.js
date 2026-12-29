@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { getLevelConfig } from './levels.js';
 
 const VENT_STATES = {
   IDLE: 'IDLE',
@@ -140,7 +141,7 @@ export class LavaVentSystem {
     if (this.hitCooldown > 0) {
       this.hitCooldown = Math.max(0, this.hitCooldown - dt);
     }
-    const speedMult = 1 + (level - 1) * 0.15;
+    const speedMult = getLevelConfig(level).ventSpeedMultiplier;
     for (const vent of this.vents) {
       vent.update(dt, speedMult);
     }

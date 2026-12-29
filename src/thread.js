@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { getLevelConfig } from './levels.js';
 
 const SEAM_PATTERNS = {
   1: [
@@ -26,9 +27,10 @@ export class ThreadSystem {
     this.pulse = 0;
     this.maxStretch = 320;
 
-    this.level = 1;
+    const config = getLevelConfig(1);
+    this.level = config.id;
     this.completedPatterns = 0;
-    this.currentPattern = SEAM_PATTERNS[1][0];
+    this.currentPattern = config.seamPatterns[0];
     this.feedbackBanner = { text: '', color: '#ffd882', timer: 0 };
   }
 
@@ -43,7 +45,7 @@ export class ThreadSystem {
   }
 
   #pickPattern() {
-    const pool = SEAM_PATTERNS[this.level] || SEAM_PATTERNS[1];
+    const pool = getLevelConfig(this.level).seamPatterns;
     this.currentPattern = pool[this.completedPatterns % pool.length];
   }
 

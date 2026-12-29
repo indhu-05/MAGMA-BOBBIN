@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { getLevelConfig } from './levels.js';
 
 export class FogSystem {
   constructor() {
@@ -27,14 +28,14 @@ export class FogSystem {
 
   reset(level = 1) {
     this.time = 0;
-    this.density = Math.min(0.3, (level - 1) * 0.12);
+    this.density = getLevelConfig(level).fogStartDensity;
   }
 
   update(dt, level = 1) {
     this.time += dt;
     // Gradually increase fog density over time, capped at 0.78 so bobbins remain faintly discernible
     const maxDensity = 0.78;
-    const growthRate = 0.012 + (level - 1) * 0.005;
+    const growthRate = getLevelConfig(level).fogGrowthRate;
     this.density = Math.min(maxDensity, this.density + growthRate * dt);
 
     for (const c of this.clouds) {
