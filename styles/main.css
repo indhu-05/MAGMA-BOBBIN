@@ -176,6 +176,10 @@ body {
   max-width: 360px;
 }
 
+.volcanic-card--wide {
+  max-width: 720px;
+}
+
 .ember-divider {
   width: 64px;
   height: 3px;
@@ -340,15 +344,21 @@ body {
   margin-bottom: 20px;
 }
 
+.level-grid--10 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
 .level-card {
+  position: relative;
   appearance: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
-  padding: 12px 10px;
-  text-align: left;
-  background: rgba(11, 9, 12, 0.65);
+  padding: 12px 8px;
+  text-align: center;
+  background: rgba(11, 9, 12, 0.72);
   border: 1px solid var(--basalt-700);
   border-radius: 10px;
   color: var(--text-primary);
@@ -356,15 +366,31 @@ body {
   transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.level-card:hover {
+.level-card:hover:not(.locked) {
   border-color: var(--lava-orange);
   transform: translateY(-2px);
 }
 
 .level-card.selected {
   border-color: var(--warm-gold);
-  background: rgba(255, 90, 31, 0.14);
-  box-shadow: 0 0 16px rgba(245, 185, 66, 0.2);
+  background: rgba(255, 90, 31, 0.16);
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.25);
+}
+
+.level-card.completed {
+  border-color: rgba(245, 185, 66, 0.6);
+}
+
+.level-card.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.level-icon {
+  font-size: 20px;
+  line-height: 1;
+  margin-bottom: 2px;
 }
 
 .level-badge {
@@ -375,13 +401,31 @@ body {
 }
 
 .level-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
-.level-desc {
-  font-size: 11px;
-  line-height: 1.3;
+.level-status {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.level-status--unlocked {
+  background: rgba(255, 90, 31, 0.2);
+  color: var(--lava-bright);
+}
+
+.level-status--completed {
+  background: rgba(245, 185, 66, 0.22);
+  color: var(--warm-gold-soft);
+}
+
+.level-status--locked {
+  background: rgba(46, 37, 50, 0.6);
   color: var(--text-muted);
 }
 

@@ -4,7 +4,7 @@ import { FogSystem } from './fog.js';
 import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
 import { Renderer } from './renderer.js';
-import { createInitialState, GAME_STATES, resetPlayState } from './state.js';
+import { createInitialState, GAME_STATES, markLevelCompleted, resetPlayState } from './state.js';
 import { ThreadSystem } from './thread.js';
 import { LavaVentSystem } from './vents.js';
 
@@ -35,7 +35,61 @@ const settingsScreen = document.getElementById('settings-screen');
 const pauseScreen = document.getElementById('pause-screen');
 const gameoverScreen = document.getElementById('gameover-screen');
 
+const LEVELS = [
+  { id: 1, name: 'Basalt Rim', icon: '🌋' },
+  { id: 2, name: 'Magma Flow', icon: '🔥' },
+  { id: 3, name: 'Ash Drift', icon: '🪨' },
+  { id: 4, name: 'Ember Vault', icon: '✨' },
+  { id: 5, name: 'Cinder Pit', icon: '💥' },
+  { id: 6, name: 'Obsidian Tube', icon: '💎' },
+  { id: 7, name: 'Sulfur Vent', icon: '🌋' },
+  { id: 8, name: 'Pyroclast', icon: '🔥' },
+  { id: 9, name: 'Magma Spire', icon: '⚡' },
+  { id: 10, name: 'Caldera Core', icon: '👑' },
+];
+
+const levelGrid = document.getElementById('level-grid');
 let activeMenuPanel = 'menu';
+
+function renderLevelCards() {
+  levelGrid.innerHTML = '';
+  for (const lvl of LEVELS) {
+    const isCompleted = state.completedLevels.includes(lvl.id);
+    const isUnlocked = lvl.id <= state.unlockedLevel;
+    const isSelected = lvl.id === state.selectedLevel;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'level-card';
+    if (!isUnlocked) card.classList.add('locked');
+    if (isCompleted) card.classList.add('completed');
+    if (isSelected && isUnlocked) card.classList.add('selected');
+    card.disabled = !isUnlocked;
+
+    const statusText = isCompleted ? 'COMPLETED' : isUnlocked ? 'UNLOCKED' : 'LOCKED';
+    const statusClass = isCompleted
+      ? 'level-status--completed'
+      : isUnlocked
+      ? 'level-status--unlocked'
+      : 'level-status--locked';
+
+    card.innerHTML = `
+      <span class="level-icon">${isUnlocked ? lvl.icon : '🔒'}</span>
+      <span class="level-badge">DEPTH ${lvl.id}</span>
+      <span class="level-name">${lvl.name}</span>
+      <span class="level-status ${statusClass}">${statusText}</span>
+    `;
+
+    if (isUnlocked) {
+      card.addEventListener('click', () => {
+        state.selectedLevel = lvl.id;
+        renderLevelCards();
+      });
+    }
+
+    levelGrid.appendChild(card);
+  }
+}
 
 function syncUI() {
   hudScore.textContent = state.score;
@@ -56,6 +110,9 @@ function syncUI() {
   hudBar.classList.toggle('hidden', !isPlaying && !isPaused);
   menuScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'menu');
   levelsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'levels');
+  if (isMenu && activeMenuPanel === 'levels') {
+    renderLevelCards();
+  }
   instructionsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'instructions');
   settingsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'settings');
   pauseScreen.classList.toggle('hidden', !isPaused);
@@ -143,6 +200,7 @@ function updateBobbinInteractions() {
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 15);
       if (result.patternCompleted) {
         state.spoolRemaining = Math.min(state.spoolCapacity, state.spoolRemaining + 25);
+        markLevelCompleted(state, state.level);
       }
       if (state.spoolRemaining <= 0) {
         threadSystem.stopWinding();
@@ -221,15 +279,6 @@ document.getElementById('btn-play-selected').addEventListener('click', startGame
 document.getElementById('btn-back-levels').addEventListener('click', () => goToMenu('menu'));
 document.getElementById('btn-back-instructions').addEventListener('click', () => goToMenu('menu'));
 document.getElementById('btn-back-settings').addEventListener('click', () => goToMenu('menu'));
-
-// Level selection cards
-document.querySelectorAll('.level-card').forEach((card) => {
-  card.addEventListener('click', () => {
-    document.querySelectorAll('.level-card').forEach((c) => c.classList.remove('selected'));
-    card.classList.add('selected');
-    state.selectedLevel = Number(card.dataset.level) || 1;
-  });
-});
 
 // Settings toggles
 document.getElementById('setting-sound').addEventListener('change', (e) => {

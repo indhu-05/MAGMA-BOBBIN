@@ -5,12 +5,16 @@ export const GAME_STATES = {
   GAME_OVER: 'GAME_OVER',
 };
 
+export const TOTAL_LEVELS = 10;
+
 export function createInitialState() {
   return {
     status: GAME_STATES.MENU,
     score: 0,
     level: 1,
     selectedLevel: 1,
+    unlockedLevel: 1,
+    completedLevels: [],
     lives: 3,
     spoolCapacity: 100,
     spoolRemaining: 100,
@@ -32,4 +36,13 @@ export function resetPlayState(state) {
   state.spoolRemaining = 100;
   state.elapsedTime = 0;
   state.deltaTime = 0;
+}
+
+export function markLevelCompleted(state, level) {
+  if (!state.completedLevels.includes(level)) {
+    state.completedLevels.push(level);
+  }
+  if (level >= state.unlockedLevel && level < TOTAL_LEVELS) {
+    state.unlockedLevel = level + 1;
+  }
 }
