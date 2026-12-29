@@ -21,7 +21,7 @@ export class Renderer {
 
     if (state.status === GAME_STATES.PLAYING || state.status === GAME_STATES.PAUSED) {
       if (threadSystem) {
-        threadSystem.render(this.ctx);
+        threadSystem.render(this.ctx, bobbins);
       }
       for (const bobbin of bobbins) {
         bobbin.render(this.ctx);

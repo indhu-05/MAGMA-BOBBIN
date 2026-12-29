@@ -1,51 +1,74 @@
 import { CONFIG } from './config.js';
 
+const SEAM_PATTERNS = {
+  1: [
+    [0, 1, 2],
+    [2, 1, 0],
+  ],
+  2: [
+    [0, 2, 1, 0],
+    [1, 0, 2, 1],
+  ],
+  3: [
+    [0, 1, 2, 0, 2],
+    [2, 0, 1, 2, 0],
+  ],
+};
+
 export class ThreadSystem {
   constructor() {
-    /** @type {Array<{bobbin: import('./bobbin.js').BobbinAssembly, pointIndex: number}>} */
+    /** @type {Array<{bobbin: import('./bobbin.js').BobbinAssembly, bobbinIndex: number, pointIndex: number}>} */
     this.nodes = [];
     this.isWinding = false;
     this.pointerX = 0;
     this.pointerY = 0;
-    this.tension = 0; // 0 (relaxed) to 1 (max tension)
+    this.tension = 0;
     this.pulse = 0;
     this.maxStretch = 320;
 
-    // Winding pattern tracking
-    this.targetConnections = 3;
+    this.level = 1;
     this.completedPatterns = 0;
-    this.completionBannerTimer = 0;
+    this.currentPattern = SEAM_PATTERNS[1][0];
+    this.feedbackBanner = { text: '', color: '#ffd882', timer: 0 };
   }
 
   reset(level = 1) {
+    this.level = level;
     this.nodes = [];
     this.isWinding = false;
     this.tension = 0;
-    this.targetConnections = 2 + level; // Depth 1 -> 3, Depth 2 -> 4, Depth 3 -> 5
     this.completedPatterns = 0;
-    this.completionBannerTimer = 0;
+    this.feedbackBanner = { text: '', color: '#ffd882', timer: 0 };
+    this.#pickPattern();
   }
 
-  startWinding(bobbin, px, py) {
+  #pickPattern() {
+    const pool = SEAM_PATTERNS[this.level] || SEAM_PATTERNS[1];
+    this.currentPattern = pool[this.completedPatterns % pool.length];
+  }
+
+  startWinding(bobbin, bobbinIndex, px, py) {
     const pointIndex = this.#findNearestAttachmentIndex(bobbin, px, py);
+
     if (this.nodes.length === 0) {
-      this.nodes.push({ bobbin, pointIndex });
-    } else {
-      const last = this.nodes[this.nodes.length - 1];
-      if (last.bobbin !== bobbin) {
-        this.nodes.push({ bobbin, pointIndex });
+      if (bobbinIndex !== this.currentPattern[0]) {
+        this.feedbackBanner = { text: 'START AT STEP 1!', color: '#ff4444', timer: 1.2 };
+        return false;
       }
+      this.nodes.push({ bobbin, bobbinIndex, pointIndex });
     }
+
     this.isWinding = true;
     this.pointerX = px;
     this.pointerY = py;
+    return true;
   }
 
   /**
    * @param {number} px
    * @param {number} py
    * @param {Array<import('./bobbin.js').BobbinAssembly>} bobbins
-   * @returns {{ points: number, latched: boolean, patternCompleted: boolean }}
+   * @returns {{ points: number, wrongMove: boolean, patternCompleted: boolean }}
    */
   updateWinding(px, py, bobbins) {
     this.pointerX = px;
@@ -53,37 +76,45 @@ export class ThreadSystem {
 
     if (!this.isWinding || this.nodes.length === 0) {
       this.tension = 0;
-      return { points: 0, latched: false, patternCompleted: false };
+      return { points: 0, wrongMove: false, patternCompleted: false };
     }
 
     const lastNode = this.nodes[this.nodes.length - 1];
     const lastPos = this.#getNodeWorldPos(lastNode);
-    const dx = px - lastPos.x;
-    const dy = py - lastPos.y;
-    const dist = Math.hypot(dx, dy);
-
+    const dist = Math.hypot(px - lastPos.x, py - lastPos.y);
     this.tension = Math.min(1, dist / this.maxStretch);
 
-    // Latch onto another bobbin when pointer enters its winding radius
-    for (const bobbin of bobbins) {
+    for (let i = 0; i < bobbins.length; i++) {
+      const bobbin = bobbins[i];
       if (bobbin !== lastNode.bobbin && bobbin.containsPoint(px, py)) {
-        const pointIndex = this.#findNearestAttachmentIndex(bobbin, px, py);
-        this.nodes.push({ bobbin, pointIndex });
+        const expectedIndex = this.currentPattern[this.nodes.length];
 
-        const connections = this.nodes.length - 1;
-        if (connections >= this.targetConnections) {
-          this.completedPatterns += 1;
-          this.completionBannerTimer = 1.8;
-          // Keep the last bobbin as the start of the next pattern
-          this.nodes = [{ bobbin, pointIndex }];
-          return { points: 100, latched: true, patternCompleted: true };
+        if (i !== expectedIndex) {
+          this.nodes = [];
+          this.isWinding = false;
+          this.tension = 0;
+          this.feedbackBanner = { text: 'WRONG SEAM!', color: '#ff4444', timer: 1.4 };
+          return { points: 0, wrongMove: true, patternCompleted: false };
         }
 
-        return { points: 25, latched: true, patternCompleted: false };
+        const pointIndex = this.#findNearestAttachmentIndex(bobbin, px, py);
+        this.nodes.push({ bobbin, bobbinIndex: i, pointIndex });
+
+        if (this.nodes.length >= this.currentPattern.length) {
+          this.completedPatterns += 1;
+          this.nodes = [];
+          this.isWinding = false;
+          this.tension = 0;
+          this.#pickPattern();
+          this.feedbackBanner = { text: 'SEAM COMPLETE! +100', color: '#ffd882', timer: 1.6 };
+          return { points: 100, wrongMove: false, patternCompleted: true };
+        }
+
+        return { points: 25, wrongMove: false, patternCompleted: false };
       }
     }
 
-    return { points: 0, latched: false, patternCompleted: false };
+    return { points: 0, wrongMove: false, patternCompleted: false };
   }
 
   stopWinding() {
@@ -93,17 +124,19 @@ export class ThreadSystem {
 
   update(dt) {
     this.pulse += dt * 6;
-    if (this.completionBannerTimer > 0) {
-      this.completionBannerTimer = Math.max(0, this.completionBannerTimer - dt);
+    if (this.feedbackBanner.timer > 0) {
+      this.feedbackBanner.timer = Math.max(0, this.feedbackBanner.timer - dt);
     }
   }
 
   /**
    * @param {CanvasRenderingContext2D} ctx
+   * @param {Array<import('./bobbin.js').BobbinAssembly>} bobbins
    */
-  render(ctx) {
+  render(ctx, bobbins = []) {
+    this.#drawTargetPattern(ctx, bobbins);
+
     if (this.nodes.length > 0) {
-      // Draw connected thread segments
       for (let i = 0; i < this.nodes.length - 1; i++) {
         const a = this.#getNodeWorldPos(this.nodes[i]);
         const b = this.#getNodeWorldPos(this.nodes[i + 1]);
@@ -112,7 +145,6 @@ export class ThreadSystem {
         this.#drawCurvedThread(ctx, a.x, a.y, b.x, b.y, segTension);
       }
 
-      // Draw active winding tail to pointer
       if (this.isWinding) {
         const last = this.#getNodeWorldPos(this.nodes[this.nodes.length - 1]);
         this.#drawCurvedThread(ctx, last.x, last.y, this.pointerX, this.pointerY, this.tension, true);
@@ -121,7 +153,46 @@ export class ThreadSystem {
     }
 
     this.#drawWindingProgress(ctx);
-    this.#drawCompletionBanner(ctx);
+    this.#drawFeedbackBanner(ctx);
+  }
+
+  #drawTargetPattern(ctx, bobbins) {
+    if (bobbins.length === 0) return;
+
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.35)';
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < this.currentPattern.length - 1; i++) {
+      const from = bobbins[this.currentPattern[i]];
+      const to = bobbins[this.currentPattern[i + 1]];
+      if (!from || !to) continue;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Highlight next expected bobbin
+    const nextIdx = this.currentPattern[this.nodes.length];
+    const nextBobbin = bobbins[nextIdx];
+    if (nextBobbin) {
+      const r = nextBobbin.radius + 16 + Math.sin(this.pulse) * 3;
+      ctx.beginPath();
+      ctx.arc(nextBobbin.x, nextBobbin.y, r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd882';
+      ctx.font = '800 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`STEP ${this.nodes.length + 1}`, nextBobbin.x, nextBobbin.y - nextBobbin.radius - 16);
+    }
+
+    ctx.restore();
   }
 
   #getNodeWorldPos(node) {
@@ -152,7 +223,6 @@ export class ThreadSystem {
   #drawCurvedThread(ctx, x1, y1, x2, y2, tension, isActive = false) {
     const midX = (x1 + x2) / 2;
     const midY = (y1 + y2) / 2;
-
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const sag = (1 - tension) * Math.min(48, dist * 0.24);
     const jitter = tension > 0.8 ? Math.sin(this.pulse * 4) * 2.5 : 0;
@@ -198,28 +268,25 @@ export class ThreadSystem {
   }
 
   #drawWindingProgress(ctx) {
-    const connections = Math.max(0, this.nodes.length - 1);
+    const totalSteps = this.currentPattern.length - 1;
+    const completedSteps = Math.max(0, this.nodes.length - 1);
     const barWidth = 200;
     const barHeight = 8;
     const x = (CONFIG.CANVAS_WIDTH - barWidth) / 2;
     const y = 62;
-    const progress = Math.min(1, connections / this.targetConnections);
+    const progress = Math.min(1, completedSteps / totalSteps);
 
     ctx.save();
-
-    // Label
     ctx.fillStyle = '#b3a39b';
     ctx.font = '700 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`WINDING PATTERN: ${connections} / ${this.targetConnections}`, CONFIG.CANVAS_WIDTH / 2, y - 6);
+    ctx.fillText(`SEAM PATTERN: ${completedSteps} / ${totalSteps}`, CONFIG.CANVAS_WIDTH / 2, y - 6);
 
-    // Track
     ctx.fillStyle = 'rgba(20, 16, 22, 0.85)';
     ctx.beginPath();
     ctx.roundRect(x, y, barWidth, barHeight, 4);
     ctx.fill();
 
-    // Fill
     if (progress > 0) {
       const grad = ctx.createLinearGradient(x, y, x + barWidth, y);
       grad.addColorStop(0, '#ff5a1f');
@@ -229,21 +296,20 @@ export class ThreadSystem {
       ctx.roundRect(x, y, barWidth * progress, barHeight, 4);
       ctx.fill();
     }
-
     ctx.restore();
   }
 
-  #drawCompletionBanner(ctx) {
-    if (this.completionBannerTimer <= 0) return;
+  #drawFeedbackBanner(ctx) {
+    if (this.feedbackBanner.timer <= 0) return;
 
-    const alpha = Math.min(1, this.completionBannerTimer * 1.4);
+    const alpha = Math.min(1, this.feedbackBanner.timer * 1.4);
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 26px system-ui, sans-serif';
-    ctx.fillStyle = '#ffd882';
-    ctx.fillText('PATTERN COMPLETE! +100', CONFIG.CANVAS_WIDTH / 2, 110);
+    ctx.font = '800 24px system-ui, sans-serif';
+    ctx.fillStyle = this.feedbackBanner.color;
+    ctx.fillText(this.feedbackBanner.text, CONFIG.CANVAS_WIDTH / 2, 110);
     ctx.restore();
   }
 }

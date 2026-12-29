@@ -97,7 +97,8 @@ function updateBobbinInteractions() {
     }
 
     if (selectedBobbin) {
-      threadSystem.startWinding(selectedBobbin, input.x, input.y);
+      const idx = bobbins.indexOf(selectedBobbin);
+      threadSystem.startWinding(selectedBobbin, idx, input.x, input.y);
     }
   }
 
@@ -105,6 +106,13 @@ function updateBobbinInteractions() {
     const result = threadSystem.updateWinding(input.x, input.y, bobbins);
     if (result.points > 0) {
       state.score += result.points;
+      syncUI();
+    }
+    if (result.wrongMove) {
+      state.lives = Math.max(0, state.lives - 1);
+      if (state.lives === 0) {
+        state.status = GAME_STATES.GAME_OVER;
+      }
       syncUI();
     }
   }
