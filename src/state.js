@@ -4,6 +4,7 @@ export const GAME_STATES = {
   MENU: 'MENU',
   PLAYING: 'PLAYING',
   PAUSED: 'PAUSED',
+  VICTORY: 'VICTORY',
   GAME_OVER: 'GAME_OVER',
 };
 

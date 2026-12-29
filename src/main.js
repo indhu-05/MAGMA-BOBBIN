@@ -5,7 +5,7 @@ import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
 import { LEVEL_CONFIGS } from './levels.js';
 import { Renderer } from './renderer.js';
-import { createInitialState, GAME_STATES, markLevelCompleted, resetPlayState } from './state.js';
+import { createInitialState, GAME_STATES, markLevelCompleted, resetPlayState, TOTAL_LEVELS } from './state.js';
 import { ThreadSystem } from './thread.js';
 import { LavaVentSystem } from './vents.js';
 
@@ -29,13 +29,17 @@ const hudLives = document.getElementById('hud-lives');
 const hudSpoolBar = document.getElementById('hud-spool-bar');
 const hudSpoolText = document.getElementById('hud-spool-text');
 const finalScore = document.getElementById('final-score');
-const finalLevel = document.getElementById('final-level');
+const finalPatterns = document.getElementById('final-patterns');
+const victoryScore = document.getElementById('victory-score');
+const victoryPatterns = document.getElementById('victory-patterns');
+const btnNextLevel = document.getElementById('btn-next-level');
 
 const menuScreen = document.getElementById('menu-screen');
 const levelsScreen = document.getElementById('levels-screen');
 const instructionsScreen = document.getElementById('instructions-screen');
 const settingsScreen = document.getElementById('settings-screen');
 const pauseScreen = document.getElementById('pause-screen');
+const victoryScreen = document.getElementById('victory-screen');
 const gameoverScreen = document.getElementById('gameover-screen');
 
 const levelGrid = document.getElementById('level-grid');
@@ -99,7 +103,10 @@ function syncUI() {
   hudProgress.textContent = `${completedSteps} / ${totalSteps}`;
 
   finalScore.textContent = state.score;
-  finalLevel.textContent = state.level;
+  finalPatterns.textContent = threadSystem.completedPatterns;
+  victoryScore.textContent = state.score;
+  victoryPatterns.textContent = threadSystem.completedPatterns;
+  btnNextLevel.classList.toggle('hidden', state.level >= TOTAL_LEVELS);
 
   const spoolPct = Math.max(0, Math.round((state.spoolRemaining / state.spoolCapacity) * 100));
   hudSpoolBar.style.width = `${spoolPct}%`;
@@ -119,6 +126,7 @@ function syncUI() {
   instructionsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'instructions');
   settingsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'settings');
   pauseScreen.classList.toggle('hidden', !isPaused);
+  victoryScreen.classList.toggle('hidden', state.status !== GAME_STATES.VICTORY);
   gameoverScreen.classList.toggle('hidden', state.status !== GAME_STATES.GAME_OVER);
 }
 
@@ -204,6 +212,8 @@ function updateBobbinInteractions() {
       if (result.patternCompleted) {
         state.spoolRemaining = Math.min(state.spoolCapacity, state.spoolRemaining + 25);
         markLevelCompleted(state, state.level);
+        threadSystem.stopWinding();
+        state.status = GAME_STATES.VICTORY;
       }
       if (state.spoolRemaining <= 0) {
         threadSystem.stopWinding();
@@ -292,12 +302,19 @@ document.getElementById('setting-particles').addEventListener('change', (e) => {
   state.settings.particlesEnabled = e.target.checked;
 });
 
-// Pause & Game Over buttons
+// Pause, Victory & Game Over buttons
 document.getElementById('btn-pause').addEventListener('click', togglePause);
 document.getElementById('btn-resume').addEventListener('click', togglePause);
 document.getElementById('btn-restart-pause').addEventListener('click', startGame);
 document.getElementById('btn-menu-pause').addEventListener('click', () => goToMenu('menu'));
+document.getElementById('btn-next-level').addEventListener('click', () => {
+  state.selectedLevel = Math.min(TOTAL_LEVELS, state.level + 1);
+  startGame();
+});
+document.getElementById('btn-replay-victory').addEventListener('click', startGame);
+document.getElementById('btn-levels-victory').addEventListener('click', () => goToMenu('levels'));
 document.getElementById('btn-restart').addEventListener('click', startGame);
+document.getElementById('btn-levels-gameover').addEventListener('click', () => goToMenu('levels'));
 document.getElementById('btn-menu-gameover').addEventListener('click', () => goToMenu('menu'));
 window.addEventListener('keydown', handleKeyDown);
 

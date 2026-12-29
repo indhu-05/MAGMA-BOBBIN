@@ -172,6 +172,35 @@
         </div>
       </section>
 
+      <!-- Victory Overlay -->
+      <section id="victory-screen" class="overlay-screen hidden">
+        <div class="volcanic-card volcanic-card--compact">
+          <p class="eyebrow">DEPTH CLEARED</p>
+          <h2 class="screen-title">VICTORY!</h2>
+          <div class="final-stats">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="victory-score" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">PATTERNS</span>
+              <span id="victory-patterns" class="stat-value">1</span>
+            </div>
+          </div>
+          <div class="button-group">
+            <button id="btn-next-level" class="btn btn--primary" type="button">
+              Next Level
+            </button>
+            <button id="btn-replay-victory" class="btn btn--secondary" type="button">
+              Replay Depth
+            </button>
+            <button id="btn-levels-victory" class="btn btn--ghost" type="button">
+              Level Selection
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- Game Over Overlay -->
       <section id="gameover-screen" class="overlay-screen hidden">
         <div class="volcanic-card volcanic-card--compact">
@@ -183,13 +212,16 @@
               <span id="final-score" class="stat-value">0</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">DEPTH REACHED</span>
-              <span id="final-level" class="stat-value">1</span>
+              <span class="stat-label">PATTERNS</span>
+              <span id="final-patterns" class="stat-value">0</span>
             </div>
           </div>
           <div class="button-group">
             <button id="btn-restart" class="btn btn--primary" type="button">
-              Play Again
+              Retry Depth
+            </button>
+            <button id="btn-levels-gameover" class="btn btn--secondary" type="button">
+              Level Selection
             </button>
             <button id="btn-menu-gameover" class="btn btn--ghost" type="button">
               Main Menu
