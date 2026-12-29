@@ -15,7 +15,7 @@ export class Renderer {
     this.visualTime = 0;
   }
 
-  render(state, bobbins = [], threadSystem = null, fogSystem = null, ventSystem = null) {
+  render(state, bobbins = [], threadSystem = null, fogSystem = null, ventSystem = null, collisionSystem = null) {
     this.visualTime += state.deltaTime || 0;
     this.background.render(this.ctx, this.visualTime);
 
@@ -31,6 +31,9 @@ export class Renderer {
       }
       if (fogSystem) {
         fogSystem.render(this.ctx);
+      }
+      if (collisionSystem) {
+        collisionSystem.render(this.ctx);
       }
     }
   }

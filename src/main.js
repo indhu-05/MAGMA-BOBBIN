@@ -1,4 +1,5 @@
 import { createDefaultBobbins } from './bobbin.js';
+import { CollisionSystem } from './collision.js';
 import { FogSystem } from './fog.js';
 import { GameLoop } from './gameLoop.js';
 import { InputController } from './input.js';
@@ -14,6 +15,7 @@ const input = new InputController(canvas);
 const threadSystem = new ThreadSystem();
 const fogSystem = new FogSystem();
 const ventSystem = new LavaVentSystem();
+const collisionSystem = new CollisionSystem();
 let bobbins = createDefaultBobbins();
 
 // UI Elements
@@ -67,6 +69,7 @@ function startGame() {
   threadSystem.reset(state.level);
   fogSystem.reset(state.level);
   ventSystem.reset(state.level);
+  collisionSystem.reset();
   syncUI();
 }
 
@@ -116,17 +119,26 @@ function updateBobbinInteractions() {
   }
 
   if (input.isDown) {
-    if (threadSystem.isWinding && ventSystem.checkCollision(input.x, input.y)) {
-      threadSystem.stopWinding();
-      state.lives = Math.max(0, state.lives - 1);
-      if (state.lives === 0) {
-        state.status = GAME_STATES.GAME_OVER;
+    if (threadSystem.isWinding) {
+      if (collisionSystem.isOutOfBounds(input.x, input.y)) {
+        collisionSystem.triggerImpact(input.x, input.y, '#ff5a1f');
+        threadSystem.stopWinding();
+      } else {
+        const ventHit = collisionSystem.checkVentCollisions(input.x, input.y, threadSystem, ventSystem);
+        if (ventHit.hit) {
+          threadSystem.stopWinding();
+          state.lives = Math.max(0, state.lives - 1);
+          if (state.lives === 0) {
+            state.status = GAME_STATES.GAME_OVER;
+          }
+          syncUI();
+        }
       }
-      syncUI();
     }
 
     const result = threadSystem.updateWinding(input.x, input.y, bobbins);
     if (result.points > 0) {
+      collisionSystem.triggerImpact(input.x, input.y, '#ffd882');
       state.score += result.points;
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 15);
       if (result.patternCompleted) {
@@ -139,6 +151,7 @@ function updateBobbinInteractions() {
       syncUI();
     }
     if (result.wrongMove) {
+      collisionSystem.triggerImpact(input.x, input.y, '#ff4444');
       state.lives = Math.max(0, state.lives - 1);
       state.spoolRemaining = Math.max(0, state.spoolRemaining - 10);
       if (state.lives === 0 || state.spoolRemaining <= 0) {
@@ -167,6 +180,7 @@ function update(dt) {
     threadSystem.update(dt);
     fogSystem.update(dt, state.level);
     ventSystem.update(dt, state.level);
+    collisionSystem.update(dt);
     for (const bobbin of bobbins) {
       bobbin.update(dt);
     }
@@ -176,7 +190,7 @@ function update(dt) {
 }
 
 function render() {
-  renderer.render(state, bobbins, threadSystem, fogSystem, ventSystem);
+  renderer.render(state, bobbins, threadSystem, fogSystem, ventSystem, collisionSystem);
 }
 
 function handleKeyDown(event) {
