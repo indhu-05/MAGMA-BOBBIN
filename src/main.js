@@ -1,10 +1,14 @@
+import { createDefaultBobbins } from './bobbin.js';
 import { GameLoop } from './gameLoop.js';
+import { InputController } from './input.js';
 import { Renderer } from './renderer.js';
 import { createInitialState, GAME_STATES, resetPlayState } from './state.js';
 
 const canvas = document.getElementById('game-canvas');
 const state = createInitialState();
 const renderer = new Renderer(canvas);
+const input = new InputController(canvas);
+let bobbins = createDefaultBobbins();
 
 // UI Elements
 const hudBar = document.getElementById('hud-bar');
@@ -46,6 +50,7 @@ function syncUI() {
 function startGame() {
   activeMenuPanel = 'menu';
   resetPlayState(state);
+  bobbins = createDefaultBobbins();
   syncUI();
 }
 
@@ -64,16 +69,64 @@ function goToMenu(panel = 'menu') {
   syncUI();
 }
 
+function updateBobbinInteractions() {
+  let hoveredAny = false;
+
+  for (let i = bobbins.length - 1; i >= 0; i--) {
+    const bobbin = bobbins[i];
+    const hit = bobbin.containsPoint(input.x, input.y);
+    bobbin.isHovered = !hoveredAny && hit;
+    if (bobbin.isHovered) hoveredAny = true;
+  }
+
+  if (input.justPressed) {
+    let selectedBobbin = null;
+    for (let i = bobbins.length - 1; i >= 0; i--) {
+      if (bobbins[i].containsPoint(input.x, input.y)) {
+        selectedBobbin = bobbins[i];
+        break;
+      }
+    }
+
+    for (const bobbin of bobbins) {
+      bobbin.isSelected = bobbin === selectedBobbin;
+      bobbin.isDragging = bobbin === selectedBobbin;
+    }
+  }
+
+  if (input.isDown) {
+    for (const bobbin of bobbins) {
+      if (bobbin.isDragging) {
+        bobbin.setTarget(input.x, input.y);
+      }
+    }
+  }
+
+  if (input.justReleased) {
+    for (const bobbin of bobbins) {
+      bobbin.isDragging = false;
+    }
+  }
+
+  canvas.style.cursor = hoveredAny || bobbins.some((b) => b.isDragging) ? 'pointer' : 'default';
+}
+
 function update(dt) {
   state.deltaTime = dt;
 
   if (state.status === GAME_STATES.PLAYING) {
     state.elapsedTime += dt;
+    updateBobbinInteractions();
+    for (const bobbin of bobbins) {
+      bobbin.update(dt);
+    }
   }
+
+  input.endFrame();
 }
 
 function render() {
-  renderer.render(state);
+  renderer.render(state, bobbins);
 }
 
 function handleKeyDown(event) {

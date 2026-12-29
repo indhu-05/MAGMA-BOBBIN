@@ -1,5 +1,6 @@
 import { VolcanicBackground } from './background.js';
 import { CONFIG } from './config.js';
+import { GAME_STATES } from './state.js';
 
 export class Renderer {
   /**
@@ -14,10 +15,14 @@ export class Renderer {
     this.visualTime = 0;
   }
 
-  render(state) {
+  render(state, bobbins = []) {
     this.visualTime += state.deltaTime || 0;
     this.background.render(this.ctx, this.visualTime);
 
-    // Future gameplay entities will render here
+    if (state.status === GAME_STATES.PLAYING || state.status === GAME_STATES.PAUSED) {
+      for (const bobbin of bobbins) {
+        bobbin.render(this.ctx);
+      }
+    }
   }
 }
