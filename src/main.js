@@ -15,8 +15,13 @@ const finalScore = document.getElementById('final-score');
 const finalLevel = document.getElementById('final-level');
 
 const menuScreen = document.getElementById('menu-screen');
+const levelsScreen = document.getElementById('levels-screen');
+const instructionsScreen = document.getElementById('instructions-screen');
+const settingsScreen = document.getElementById('settings-screen');
 const pauseScreen = document.getElementById('pause-screen');
 const gameoverScreen = document.getElementById('gameover-screen');
+
+let activeMenuPanel = 'menu';
 
 function syncUI() {
   hudScore.textContent = state.score;
@@ -25,16 +30,21 @@ function syncUI() {
   finalScore.textContent = state.score;
   finalLevel.textContent = state.level;
 
+  const isMenu = state.status === GAME_STATES.MENU;
   const isPlaying = state.status === GAME_STATES.PLAYING;
   const isPaused = state.status === GAME_STATES.PAUSED;
 
   hudBar.classList.toggle('hidden', !isPlaying && !isPaused);
-  menuScreen.classList.toggle('hidden', state.status !== GAME_STATES.MENU);
+  menuScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'menu');
+  levelsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'levels');
+  instructionsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'instructions');
+  settingsScreen.classList.toggle('hidden', !isMenu || activeMenuPanel !== 'settings');
   pauseScreen.classList.toggle('hidden', !isPaused);
   gameoverScreen.classList.toggle('hidden', state.status !== GAME_STATES.GAME_OVER);
 }
 
 function startGame() {
+  activeMenuPanel = 'menu';
   resetPlayState(state);
   syncUI();
 }
@@ -48,8 +58,9 @@ function togglePause() {
   syncUI();
 }
 
-function goToMenu() {
+function goToMenu(panel = 'menu') {
   state.status = GAME_STATES.MENU;
+  activeMenuPanel = panel;
   syncUI();
 }
 
@@ -67,23 +78,57 @@ function render() {
 
 function handleKeyDown(event) {
   if (event.code === 'Enter' || event.code === 'Space') {
-    if (state.status === GAME_STATES.MENU || state.status === GAME_STATES.GAME_OVER) {
+    if (
+      (state.status === GAME_STATES.MENU && activeMenuPanel === 'menu') ||
+      state.status === GAME_STATES.GAME_OVER
+    ) {
       event.preventDefault();
       startGame();
     }
   } else if (event.code === 'KeyP' || event.code === 'Escape') {
-    togglePause();
+    if (state.status === GAME_STATES.MENU && activeMenuPanel !== 'menu') {
+      goToMenu('menu');
+    } else {
+      togglePause();
+    }
   }
 }
 
-// Wire up buttons & keyboard
+// Menu & Sub-panel buttons
 document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-levels').addEventListener('click', () => goToMenu('levels'));
+document.getElementById('btn-instructions').addEventListener('click', () => goToMenu('instructions'));
+document.getElementById('btn-settings').addEventListener('click', () => goToMenu('settings'));
+
+document.getElementById('btn-play-selected').addEventListener('click', startGame);
+document.getElementById('btn-back-levels').addEventListener('click', () => goToMenu('menu'));
+document.getElementById('btn-back-instructions').addEventListener('click', () => goToMenu('menu'));
+document.getElementById('btn-back-settings').addEventListener('click', () => goToMenu('menu'));
+
+// Level selection cards
+document.querySelectorAll('.level-card').forEach((card) => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.level-card').forEach((c) => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.selectedLevel = Number(card.dataset.level) || 1;
+  });
+});
+
+// Settings toggles
+document.getElementById('setting-sound').addEventListener('change', (e) => {
+  state.settings.soundEnabled = e.target.checked;
+});
+document.getElementById('setting-particles').addEventListener('change', (e) => {
+  state.settings.particlesEnabled = e.target.checked;
+});
+
+// Pause & Game Over buttons
 document.getElementById('btn-pause').addEventListener('click', togglePause);
 document.getElementById('btn-resume').addEventListener('click', togglePause);
 document.getElementById('btn-restart-pause').addEventListener('click', startGame);
-document.getElementById('btn-menu-pause').addEventListener('click', goToMenu);
+document.getElementById('btn-menu-pause').addEventListener('click', () => goToMenu('menu'));
 document.getElementById('btn-restart').addEventListener('click', startGame);
-document.getElementById('btn-menu-gameover').addEventListener('click', goToMenu);
+document.getElementById('btn-menu-gameover').addEventListener('click', () => goToMenu('menu'));
 window.addEventListener('keydown', handleKeyDown);
 
 syncUI();

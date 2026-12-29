@@ -32,18 +32,107 @@
         </div>
       </header>
 
-      <!-- Menu Overlay -->
+      <!-- Main Menu Overlay -->
       <section id="menu-screen" class="overlay-screen">
-        <div class="volcanic-card">
+        <div class="volcanic-card menu-card">
+          <div class="ember-divider" aria-hidden="true"></div>
           <p class="eyebrow">VOLCANIC ARCADE</p>
           <h1 class="game-title">MAGMA BOBBIN</h1>
           <p class="subtitle">Descend into the basalt core. Dodge molten surges and claim the warm gold.</p>
-          <div class="button-group">
+          <div class="button-group menu-buttons">
             <button id="btn-start" class="btn btn--primary" type="button">
-              Start Descent
+              Play
+            </button>
+            <button id="btn-levels" class="btn btn--secondary" type="button">
+              Level Selection
+            </button>
+            <div class="button-row">
+              <button id="btn-instructions" class="btn btn--ghost" type="button">
+                Instructions
+              </button>
+              <button id="btn-settings" class="btn btn--ghost" type="button">
+                Settings
+              </button>
+            </div>
+          </div>
+          <p class="controls-hint">Press <kbd>ENTER</kbd> or <kbd>SPACE</kbd> to play &bull; <kbd>P</kbd> to pause</p>
+        </div>
+      </section>
+
+      <!-- Level Selection Overlay -->
+      <section id="levels-screen" class="overlay-screen hidden">
+        <div class="volcanic-card">
+          <p class="eyebrow">CHOOSE YOUR DESCENT</p>
+          <h2 class="screen-title">LEVEL SELECTION</h2>
+          <div class="level-grid">
+            <button class="level-card selected" data-level="1" type="button">
+              <span class="level-badge">DEPTH 1</span>
+              <span class="level-name">Basalt Rim</span>
+              <span class="level-desc">Steady heat, gentle surges</span>
+            </button>
+            <button class="level-card" data-level="2" type="button">
+              <span class="level-badge">DEPTH 2</span>
+              <span class="level-name">Magma Flow</span>
+              <span class="level-desc">Faster currents, rising embers</span>
+            </button>
+            <button class="level-card" data-level="3" type="button">
+              <span class="level-badge">DEPTH 3</span>
+              <span class="level-name">Obsidian Core</span>
+              <span class="level-desc">Intense eruptions &amp; high stakes</span>
             </button>
           </div>
-          <p class="controls-hint">Press <kbd>ENTER</kbd> or <kbd>SPACE</kbd> to start &bull; <kbd>P</kbd> to pause</p>
+          <div class="button-group">
+            <button id="btn-play-selected" class="btn btn--primary" type="button">
+              Start Selected Depth
+            </button>
+            <button id="btn-back-levels" class="btn btn--ghost" type="button">
+              Back to Menu
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="instructions-screen" class="overlay-screen hidden">
+        <div class="volcanic-card">
+          <p class="eyebrow">SURVIVAL GUIDE</p>
+          <h2 class="screen-title">INSTRUCTIONS</h2>
+          <ul class="instructions-list">
+            <li><span class="inst-key">MOVE</span> Use <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> to steer the bobbin.</li>
+            <li><span class="inst-key">DODGE</span> Avoid glowing red magma surges and falling basalt.</li>
+            <li><span class="inst-key">COLLECT</span> Grab warm gold cores to boost your score.</li>
+            <li><span class="inst-key">PAUSE</span> Press <kbd>P</kbd> or <kbd>ESC</kbd> anytime to cool down.</li>
+          </ul>
+          <div class="button-group">
+            <button id="btn-back-instructions" class="btn btn--primary" type="button">
+              Got It
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="settings-screen" class="overlay-screen hidden">
+        <div class="volcanic-card volcanic-card--compact">
+          <p class="eyebrow">CHAMBER CONFIG</p>
+          <h2 class="screen-title">SETTINGS</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <input id="setting-sound" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </label>
+            <label class="setting-row">
+              <span>Ember Particles</span>
+              <input id="setting-particles" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="button-group">
+            <button id="btn-back-settings" class="btn btn--primary" type="button">
+              Save &amp; Back
+            </button>
+          </div>
         </div>
       </section>
 

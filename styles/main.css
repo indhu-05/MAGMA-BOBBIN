@@ -126,25 +126,35 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(11, 9, 12, 0.72);
+  background: rgba(11, 9, 12, 0.68);
   backdrop-filter: blur(5px);
+  animation: fadeIn 0.25s ease-out;
 }
 
 .volcanic-card {
   width: 100%;
-  max-width: 440px;
-  padding: 32px 30px;
+  max-width: 450px;
+  padding: 28px 30px;
   text-align: center;
   background: linear-gradient(165deg, rgba(31, 25, 34, 0.96), rgba(16, 12, 18, 0.98));
-  border: 1px solid rgba(255, 90, 31, 0.4);
+  border: 1px solid rgba(255, 90, 31, 0.42);
   border-radius: 14px;
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, 0.75),
-    0 0 28px rgba(255, 90, 31, 0.15);
+    0 18px 48px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(255, 90, 31, 0.16);
+  animation: cardRise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .volcanic-card--compact {
   max-width: 360px;
+}
+
+.ember-divider {
+  width: 64px;
+  height: 3px;
+  margin: 0 auto 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--lava-orange), var(--warm-gold), transparent);
 }
 
 .eyebrow {
@@ -152,7 +162,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.18em;
   color: var(--warm-gold);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .eyebrow--red {
@@ -168,15 +178,16 @@ body {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+  animation: titleGlow 3.2s ease-in-out infinite;
 }
 
 .screen-title {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--warm-gold-soft);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .screen-title--red {
@@ -184,17 +195,17 @@ body {
 }
 
 .subtitle {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-muted);
-  margin-bottom: 26px;
+  margin-bottom: 22px;
 }
 
 .final-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .stat-box {
@@ -226,16 +237,22 @@ body {
   gap: 10px;
 }
 
+.button-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 .btn {
   appearance: none;
   border: none;
   border-radius: 9px;
-  padding: 12px 20px;
-  font-size: 15px;
+  padding: 12px 18px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .btn:active {
@@ -249,18 +266,19 @@ body {
 }
 
 .btn--primary:hover {
-  box-shadow: 0 8px 26px rgba(255, 90, 31, 0.55);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 26px rgba(255, 90, 31, 0.58);
+  transform: translateY(-2px);
 }
 
 .btn--secondary {
   background: var(--basalt-800);
   color: var(--warm-gold-soft);
-  border: 1px solid rgba(245, 185, 66, 0.4);
+  border: 1px solid rgba(245, 185, 66, 0.42);
 }
 
 .btn--secondary:hover {
   background: var(--basalt-700);
+  transform: translateY(-1px);
 }
 
 .btn--ghost {
@@ -271,7 +289,7 @@ body {
 
 .btn--ghost:hover {
   color: var(--text-primary);
-  border-color: var(--text-muted);
+  border-color: var(--lava-orange);
 }
 
 .btn--icon {
@@ -287,8 +305,144 @@ body {
   color: var(--lava-bright);
 }
 
+/* Level Selection */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.level-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 10px;
+  text-align: left;
+  background: rgba(11, 9, 12, 0.65);
+  border: 1px solid var(--basalt-700);
+  border-radius: 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.level-card:hover {
+  border-color: var(--lava-orange);
+  transform: translateY(-2px);
+}
+
+.level-card.selected {
+  border-color: var(--warm-gold);
+  background: rgba(255, 90, 31, 0.14);
+  box-shadow: 0 0 16px rgba(245, 185, 66, 0.2);
+}
+
+.level-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--warm-gold);
+}
+
+.level-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.level-desc {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+/* Instructions */
+.instructions-list {
+  list-style: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.instructions-list li {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  background: rgba(11, 9, 12, 0.55);
+  border: 1px solid var(--basalt-700);
+  border-radius: 8px;
+}
+
+.inst-key {
+  display: inline-block;
+  min-width: 70px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--warm-gold);
+}
+
+/* Settings */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(11, 9, 12, 0.55);
+  border: 1px solid var(--basalt-700);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting-row input {
+  display: none;
+}
+
+.toggle-track {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--basalt-700);
+  transition: background-color 0.2s ease;
+}
+
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: transform 0.2s ease;
+}
+
+.setting-row input:checked + .toggle-track {
+  background: var(--lava-orange);
+}
+
+.setting-row input:checked + .toggle-track::after {
+  transform: translateX(18px);
+}
+
 .controls-hint {
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -303,4 +457,29 @@ kbd {
   background: var(--basalt-950);
   border: 1px solid var(--basalt-700);
   border-radius: 4px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes titleGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 10px rgba(255, 90, 31, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(245, 185, 66, 0.5));
+  }
 }
